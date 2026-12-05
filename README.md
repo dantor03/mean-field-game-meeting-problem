@@ -16,6 +16,28 @@ equilibrium object: it depends on how agents move, and how they move depends on 
 With the default parameters the fixed point gives a starting time
 $T^\ast \approx 1.58$, more than three times the scheduled time $t_s = 0.5$.
 
+**Highlights**
+
+- Solves the coupled Hamilton–Jacobi–Bellman (backward) and Fokker–Planck (forward)
+  PDEs and finds the equilibrium starting time by a damped fixed-point iteration.
+- Mass-conserving finite-volume scheme for the density: agents only leave through the
+  meeting room, so the arrived mass is exactly one minus the mass left on the grid.
+- Two time-steppers (explicit Euler and IMEX with a sparse LU factorized once) that
+  agree to about 1% ($T^\ast = 1.585$ and $1.601$) and converge to the same answer as the time step is refined.
+- Single-file implementation (~330 lines, NumPy/SciPy), with a pytest suite that runs
+  in GitHub Actions on every push.
+
+**Quick start** (the whole run takes a few seconds on a laptop)
+
+```bash
+git clone https://github.com/dantor03/mean-field-game-meeting-problem
+cd mean-field-game-meeting-problem
+pip install -r requirements.txt
+python meeting_time_mfg.py    # prints the fixed-point iterations, writes figures/
+```
+
+![Crowd animation](figures/meeting_crowd.gif)
+
 ## Model
 
 Agents start at $x \in [-5, 0)$ with a Gaussian initial density centred at
@@ -64,14 +86,14 @@ until $|T_{\text{new}} - T| < 5\cdot 10^{-3}$.
   ($N_t = 1601$: $1.588$, $N_t = 4001$: $1.586$) converges to the explicit value.
 - Parameters: $\sigma = 0.3$, $\alpha = \beta = 2$, $\gamma = 1$, $t_s = 0.5$, $\theta = 0.9$.
 
-## Run
+## Usage
 
 ```bash
 pip install -r requirements.txt
 python meeting_time_mfg.py                    # explicit scheme
-python meeting_time_mfg.py --scheme implicit  # IMEX scheme, about 10x faster
+python meeting_time_mfg.py --scheme implicit  # IMEX scheme, 10x fewer time steps
 python meeting_time_mfg.py --show --no-animation
-pytest                                        # tests (needs pytest), ~10 s
+pip install pytest && pytest                  # tests, ~5 s
 ```
 
 The script prints the fixed-point iterations and writes to `figures/`:
@@ -81,8 +103,6 @@ The script prints the fixed-point iterations and writes to `figures/`:
 | `meeting_time.png` | density heatmap and cumulative arrivals against the quorum |
 | `meeting_time_3d.png` | density surface $m(t, x)$ |
 | `meeting_crowd.gif` | animation of the crowd moving towards the room |
-
-![Crowd animation](figures/meeting_crowd.gif)
 
 ## Tests
 
